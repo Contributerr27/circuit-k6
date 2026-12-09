@@ -42,18 +42,18 @@ checksums = {
 }
 ```
 
-The plan stops on a checksum that isn't 64 hex digits, and the apply stops on one that doesn't match the download. Read the release notes before you move to a new major version.
+Conn3x checks the file at the download destination during the plan and plans a download when it is missing or its SHA-256 differs from the expected value. During apply, it keeps the downloaded file only if its SHA-256 matches; a mismatch fails the apply. Read the release notes before you move to a new major version.
 
 ## Removing k6
 
 Deleting the module from your configuration leaves k6 on the host. To remove it by hand, delete the link and the directory:
 
 ```sh
-rm /usr/local/bin/k6
-rm -r /opt/k6
+sudo rm /usr/local/bin/k6
+sudo rm -r /opt/k6
 ```
 
-A single old version goes away the same way: remove its `/opt/k6/<version>` directory. Nothing else on the host is k6's.
+A single old version goes away the same way: remove its `/opt/k6/<version>` directory and its download, `/opt/k6/k6-v<version>-linux-<arch>.tar.gz`.
 
 ## What it does
 
@@ -102,8 +102,8 @@ Requires Conn3x v0.7.1 or later. Hosts need to reach GitHub to download the rele
 
 ## When things go wrong
 
-- **The plan stops on a checksum that isn't 64 hex digits.** The entry in `checksums` is mistyped or truncated; copy it again from the release's checksums file, as in [Upgrading k6](#upgrading-k6).
-- **The apply stops on a checksum that doesn't match the download.** The checksums don't belong to `k6_version`; take the version and its checksums from the same release's checksums file.
+- **The plan says a download is needed.** Conn3x found that the file at the destination is missing or its SHA-256 differs from the configured checksum. Check that `k6_version` and `checksums` come from the same release, as in [Upgrading k6](#upgrading-k6).
+- **The apply stops on a checksum mismatch.** The downloaded file did not match the configured SHA-256, so Conn3x removed the temporary download. Check that `k6_version` and `checksums` come from the same release. The existing destination is not replaced.
 - **The download step fails.** The host can't reach GitHub; check its outbound access and any proxy it needs, then apply again.
 
 ## Tested on
